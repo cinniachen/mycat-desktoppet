@@ -1,0 +1,87 @@
+果果桌面宠物 · 动画帧生成提示词
+=====================================
+画布规格：300×343 透明背景 PNG，风格与现有 idle/sleep/poke 帧一致
+角色：银灰底色英短虎斑猫，深灰色虎斑条纹，四肢末端黑色（黑靴特征），傲娇表情
+
+
+═══════════════════════════════════════════
+一、歪头 tilt（5帧）⚠️ 重要：帧间体型必须一致！
+═══════════════════════════════════════════
+
+⚠️ 核心要求（请逐帧检查）：
+1. 身体轮廓完全统一：猫的体型、宽度、高度、坐姿在 5 帧中完全不变
+2. 变化对象仅限「头部角度 + 耳朵朝向」，其余部位（身体、前爪、尾巴、位置）锁定不动
+3. 头部偏转角度要明显：向左 15-20°，向右 15-20°，不能只是微微歪
+4. 参考你做的 hop 帧——那 6 帧猫的体型从头到尾一模一样，歪头也要达到这个水准
+
+【tilt_f1.png - 头向左大偏】
+Same silver-grey British Shorthair tabby cat as hop_f6 (same body proportions, same width, same height, same sitting pose). Body straight and centered, black paws planted. Head tilted clearly to the LEFT at ~15-20 degree angle — dramatic enough that viewer immediately sees "this cat is tilting its head left". Ears follow the tilt. Round yellow-green eyes looking at viewer sideways. Slightly curious "What are you doing?" expression. Body sits perfectly still — only the head and neck angle differ from other frames. Clean flat illustration, transparent PNG, desktop pet style.
+
+【tilt_f2.png - 头回到正中】
+Exactly same cat body as tilt_f1 — same width, same height, same sitting pose, same black paws position. Body completely unchanged. Head now centered, facing forward. Ears perked up straight. Yellow-green eyes looking directly at viewer. Neutral expression. This is the "passing through center" frame between left and right tilt. Body is identical to tilt_f1, only head angle differs. Clean flat illustration, transparent PNG.
+
+【tilt_f3.png - 头向右大偏】
+Exactly same cat body as tilt_f1/tilt_f2. Body completely unchanged. Head tilted clearly to the RIGHT at ~15-20 degree angle — mirror image of tilt_f1's left tilt. Ears follow. Yellow-green eyes looking at viewer sideways from the right-tilted angle. Slightly smug tsundere expression. Body idential to all other tilt frames. Clean flat illustration, transparent PNG. ONLY the head angle is different from tilt_f1/tilt_f2 — NOTHING else changes.
+
+【tilt_f4.png - 头回到正中（镜像f2）】
+Body identical to all other tilt frames — same width, height, sitting pose, black paws. Head centered, facing forward — same angle as tilt_f2. Ears perked up straight. Yellow-green eyes direct to viewer. Slightly softer expression, mouth relaxed. This frame matches tilt_f2 visually (body + head angle) but with slightly relaxed expression to show the tilt motion is winding down. Clean flat illustration, transparent PNG.
+
+【tilt_f5.png - 头再次向左偏（回摆）】
+Body identical to all other tilt frames. Head tilted left at ~15-20° — same angle as tilt_f1. Ears follow. Yellow-green eyes looking at viewer from the tilted angle. Slightly playful "one more tilt!" expression. Used for the return swing of the ping-pong animation. Body unchanged. Clean flat illustration, transparent PNG.
+
+
+═══════════════════════════════════════════
+二、蹦跶 hop（6帧）
+═══════════════════════════════════════════
+
+【hop_f1.png - 预备下蹲】
+A silver-grey British Shorthair tabby cat crouching low, preparing to jump. Dark grey tabby stripes, black paws visible. Body compressed downward, front paws bent, hind legs coiled. Tail curled up. Eyes looking upward, excited expression. Clean flat illustration style, transparent background. Desktop pet.
+
+【hop_f2.png - 起跳发力】
+Same silver-grey British Shorthair tabby cat in mid-launch. Body stretching upward, hind legs just leaving ground. Front paws reaching upward. Black paws visible. Ears perked, eyes wide with energy. Tail straight behind. Clean flat illustration, transparent background.
+
+【hop_f3.png - 弹到最高点】
+Same silver-grey British Shorthair tabby cat at peak of jump. Entire body airborne, all four paws off ground and tucked slightly. Body arched in a joyful bounce. Ears perked up, eyes happy. Black paws clearly visible against body. Small shadow underneath showing height. Clean flat illustration, transparent background.
+
+【hop_f4.png - 开始下落】
+Same silver-grey British Shorthair tabby cat beginning descent from jump. Paws starting to reach downward. Body still airborne but lower than f3. Tail swishing up. Slightly surprised expression. Black paws stretched down. Clean flat illustration, transparent background.
+
+【hop_f5.png - 落地缓冲】
+Same silver-grey British Shorthair tabby cat landing softly. Front paws touching ground first, body compressed in absorbing impact. Hind legs still slightly up. Tail flipped up for balance. Eyes squinting slightly from landing impact. Black paws making contact. Clean flat illustration, transparent background.
+
+【hop_f6.png - 回弹站好】
+Same silver-grey British Shorthair tabby cat settling back to normal sitting pose after the hop. Body relaxed, all four paws planted. Slightly proud "see what I did?" expression. Ears relaxed. Tail resting. Same pose as idle_f1 for smooth transition. Clean flat illustration, transparent background.
+
+
+═══════════════════════════════════════════
+三、伸懒腰 stretch（5帧）
+═══════════════════════════════════════════
+
+【stretch_f1.png - 前爪前伸】
+Same silver-grey British Shorthair tabby cat as idle_f1. Front paws reaching forward, upper body leaning forward slightly. Eyes half-closed, sleepy content expression. Black paws extending. Clean flat illustration, transparent background. Desktop pet.
+
+【stretch_f2.png - 深度拱背】
+Same cat. Deeper stretch — front paws fully extended forward, back arching up distinctly. Chest lowered near ground. Eyes fully closed, blissful stretch expression. Tail lifted. Black paws clearly visible. Clean flat illustration, transparent background.
+
+【stretch_f3.png - 打哈欠顶点】
+Same cat, exact same body proportions. Full yawn — mouth wide open, showing tiny pink tongue. Back still arched, front paws still forward. This is the peak of the stretch, most dramatic frame. Black paws extended. Clean flat illustration, transparent background.
+
+【stretch_f4.png - 傲娇收回】
+Same cat. Beginning to pull back from stretch. Front paws retracting, back arch lowering. Eyes opening halfway with classic tsundere side-glance. Mouth closed in slight pout. "Did you just watch me stretch?" expression. Clean flat illustration, transparent background.
+
+【stretch_f5.png - 恢复坐姿】
+Same cat, same proportions as all other frames. Fully returned to standard sitting pose, identical to idle_f1. Relaxed, slightly smug expression. All four black paws planted. This frame should match idle_f1 pose exactly for seamless transition. Clean flat illustration, transparent background.
+
+
+═══════════════════════════════════════════
+注意事项
+═══════════════════════════════════════════
+1. 角色一致性：银灰底色 + 深灰虎斑纹 + 黑色四肢末端，贯穿所有帧
+2. 画布固定：300×343，猫在画布中央，身体占比约 60-70%
+3. 透明背景：必须是 RGBA 透明 PNG
+4. 风格对齐：与现有的 idle_f1~f3 帧风格一致——扁平插画，纯色块阴影，无描边
+5. 帧间连贯：相邻帧只改变 pose 描述的部分，其他不变（服装、光影、画布位置一致）
+6. 命名规范：生成后命名为 tilt_f1.png ~ tilt_f5.png / hop_f1.png ~ hop_f6.png / stretch_f1.png ~ stretch_f5.png
+7. Idle（空闲）为单帧静态：idle_f1.png 标准坐姿 + 傲娇表情即可
+8. Sleep（睡觉）3帧：sleep_f1~f3.png — 闭眼坐姿 → 微蜷 → 深睡蜷缩
+9. Poke（被戳）3帧：poke_f1~f3.png — 正常 → 受惊弹起 → 稍回落

@@ -1,0 +1,16 @@
+{
+  "name": "guoguo-pet",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "keywords": ["desktop-pet", "guoguo"],
+  "author": "陈陈",
+  "license": "ISC",
+  "description": "傲娇黑靴果 · 桌面宠物",
+  "devDependencies": {
+    "electron": "^42.2.0"
+  }
+}

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background: transparent;
+    overflow: hidden;
+    user-select: none;
+    -webkit-app-region: drag;   /* Electron 原生窗口拖拽 */
+  }
+
+  /* ===== 宠物主体 ===== */
+  .pet-container {
+    width: 100%; height: 100%;
+    display: flex; align-items: flex-end; justify-content: center;
+    position: relative;
+    -webkit-app-region: no-drag; /* 可点击区域 */
+    cursor: default;
+  }
+
+  /* ===== SVG 猫 ===== */
+  .cat-svg {
+    width: 160px; height: 180px;
+    transition: transform 0.15s ease;
+  }
+
+  /* 状态动画 */
+  .cat-svg.state-idle      { animation: breathe 3s ease-in-out infinite; }
+  .cat-svg.state-happy     { animation: wiggle 0.4s ease-in-out 2; }
+  .cat-svg.state-surprised { animation: jump 0.3s ease-out; }
+  .cat-svg.state-sleeping  { animation: sleepFloat 4s ease-in-out infinite; }
+  .cat-svg.state-walking   { animation: walkBounce 0.6s ease-in-out infinite; }
+  .cat-svg.state-grooming  { animation: groomTilt 1.5s ease-in-out infinite; }
+
+  /* ===== 对话气泡 ===== */
+  .speech-bubble {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.95);
+    border-radius: 14px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #333;
+    white-space: nowrap;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+  .speech-bubble.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-4px);
+  }
+  .speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid rgba(255,255,255,0.95);
+  }
+
+  /* ===== 右键菜单 ===== */
+  .context-menu {
+    position: fixed;
+    background: rgba(255,255,255,0.97);
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    padding: 4px 0;
+    min-width: 120px;
+    display: none;
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    -webkit-app-region: no-drag;
+  }
+  .context-menu.show { display: block; }
+  .context-menu .menu-item {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #444;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .context-menu .menu-item:hover {
+    background: rgba(0,0,0,0.06);
+    border-radius: 4px;
+  }
+  .context-menu .divider {
+    height: 1px;
+    background: rgba(0,0,0,0.08);
+    margin: 4px 0;
+  }
+
+  /* ===== 关键帧 ===== */
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.03); }
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25%      { transform: rotate(-6deg); }
+    75%      { transform: rotate(6deg); }
+  }
+  @keyframes jump {
+    0%   { transform: translateY(0) scale(1); }
+    40%  { transform: translateY(-18px) scale(1.08); }
+    100% { transform: translateY(0) scale(1); }
+  }
+  @keyframes sleepFloat {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(3px) scale(0.98); }
+  }
+  @keyframes walkBounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-6px); }
+  }
+  @keyframes groomTilt {
+    0%, 100% { transform: rotate(0deg); }
+    25%      { transform: rotate(-3deg); }
+    75%      { transform: rotate(3deg); }
+  }
+
+  /* 眼睛眨眼动画 */
+  .eye-blink {
+    animation: blinkAnim 4s ease-in-out infinite;
+  }
+  @keyframes blinkAnim {
+    0%, 45%, 55%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.1); }
+  }
+
+  /* 尾巴摆动 */
+  .tail-wag {
+    transform-origin: right center;
+    animation: tailSwing 2.5s ease-in-out infinite;
+  }
+  @keyframes tailSwing {
+    0%, 100% { transform: rotate(-5deg); }
+    25%      { transform: rotate(8deg); }
+    75%      { transform: rotate(-8deg); }
+  }
+
+  /* 睡着时的 ZZz */
+  .zzz-group {
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .zzz-group.show { opacity: 1; }
+  .zzz1 { animation: floatZ 2.5s ease-in-out infinite; }
+  .zzz2 { animation: floatZ 2.5s ease-in-out 0.6s infinite; }
+  .zzz3 { animation: floatZ 2.5s ease-in-out 1.2s infinite; }
+  @keyframes floatZ {
+    0%, 100% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+    20%      { transform: translate(4px, -8px) scale(0.8); opacity: 0.6; }
+    50%      { transform: translate(8px, -18px) scale(1); opacity: 0.3; }
+    80%      { transform: translate(4px, -28px) scale(0.9); opacity: 0.1; }
+    100%     { transform: translate(0, -36px) scale(0.7); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="pet-container" id="petContainer">
+  <!-- 对话气泡 -->
+  <div class="speech-bubble" id="speechBubble"></div>
+
+  <!-- ===== 果果 SVG ===== -->
+  <svg class="cat-svg state-idle" id="catSvg" viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+
+    <!-- 阴影 -->
+    <ellipse cx="100" cy="210" rx="55" ry="8" fill="rgba(0,0,0,0.08)"/>
+
+    <!-- 尾巴 — 粗短虎斑尾 -->
+    <g class="tail-wag" transform-origin="70 160">
+      <path d="M 70 160 Q 30 140 15 120 Q 8 108 18 112 Q 35 118 65 155" 
+            fill="#B0A8A0" stroke="#8A8078" stroke-width="0.5">
+      </path>
+      <path d="M 32 129 L 38 123" stroke="#6A6058" stroke-width="0.8" opacity="0.5"/>
+      <path d="M 25 118 L 33 113" stroke="#6A6058" stroke-width="0.8" opacity="0.5"/>
+      <path d="M 70 160 Q 30 140 15 120" stroke="#6A6058" stroke-width="0.6" fill="none" opacity="0.4"/>
+    </g>
+
+    <!-- 身体 — 英短圆润体型 -->
+    <ellipse cx="100" cy="150" rx="50" ry="42" fill="#C8C0B8"/>
+
+    <!-- 虎斑纹 — 身体 -->
+    <path d="M 65 135 Q 80 128 95 133" stroke="#B0A8A0" stroke-width="2" fill="none" opacity="0.6"/>
+    <path d="M 70 145 Q 85 140 95 143" stroke="#B0A8A0" stroke-width="2" fill="none" opacity="0.6"/>
+    <path d="M 105 133 Q 120 128 135 135" stroke="#B0A8A0" stroke-width="2" fill="none" opacity="0.6"/>
+    <path d="M 105 143 Q 115 140 130 145" stroke="#B0A8A0" stroke-width="2" fill="none" opacity="0.6"/>
+
+    <!-- 前爪（左）— 黑靴 -->
+    <ellipse cx="68" cy="185" rx="14" ry="9" fill="#1a1a1a"/>
+    <ellipse cx="62" cy="183" rx="5" ry="3.5" fill="#333" opacity="0.4"/>
+    <ellipse cx="70" cy="183" rx="5" ry="3.5" fill="#333" opacity="0.4"/>
+
+    <!-- 前爪（右）— 黑靴 -->
+    <ellipse cx="132" cy="185" rx="14" ry="9" fill="#1a1a1a"/>
+    <ellipse cx="126" cy="183" rx="5" ry="3.5" fill="#333" opacity="0.4"/>
+    <ellipse cx="134" cy="183" rx="5" ry="3.5" fill="#333" opacity="0.4"/>
+
+    <!-- 后腿/脚垫可见 -->
+    <ellipse cx="78" cy="194" rx="9" ry="5" fill="#1a1a1a" opacity="0.7"/>
+    <ellipse cx="122" cy="194" rx="9" ry="5" fill="#1a1a1a" opacity="0.7"/>
+
+    <!-- 头部 — 英短大圆脸 -->
+    <ellipse cx="100" cy="100" rx="44" ry="40" fill="#C8C0B8"/>
+
+    <!-- 头部虎斑纹 -->
+    <path d="M 100 60 L 100 72" stroke="#A09890" stroke-width="3" fill="none" opacity="0.5"/>
+    <path d="M 85 68 Q 90 62 100 60 Q 110 62 115 68" stroke="#A09890" stroke-width="2.5" fill="none" opacity="0.5"/>
+    <path d="M 80 74 Q 88 68 100 66 Q 112 68 120 74" stroke="#A09890" stroke-width="2" fill="none" opacity="0.4"/>
+
+    <!-- 左耳 -->
+    <path d="M 65 82 L 52 40 L 80 72 Z" fill="#C8C0B8" stroke="#B0A8A0" stroke-width="0.5"/>
+    <path d="M 65 78 L 56 48 L 76 72 Z" fill="#E8C8C0" opacity="0.6"/>
+
+    <!-- 右耳 -->
+    <path d="M 135 82 L 148 40 L 120 72 Z" fill="#C8C0B8" stroke="#B0A8A0" stroke-width="0.5"/>
+    <path d="M 135 78 L 144 48 L 124 72 Z" fill="#E8C8C0" opacity="0.6"/>
+
+    <!-- 左眼 — 半眯（傲娇核心） -->
+    <g class="eye-blink" transform-origin="83 96">
+      <ellipse cx="83" cy="96" rx="12" ry="8" fill="white"/>
+      <ellipse cx="83" cy="96" rx="7" ry="7" fill="#7A9A4A"/>
+      <ellipse cx="83" cy="96" rx="4" ry="6" fill="#1a1a1a"/>
+      <circle cx="84" cy="93" r="1.8" fill="white" opacity="0.8"/>
+      <!-- 半闭的眼皮（傲娇感） -->
+      <path d="M 70 88 Q 83 82 96 88 L 96 92 Q 83 88 70 92 Z" fill="#C8C0B8" opacity="0.55"/>
+    </g>
+
+    <!-- 右眼 — 半眯（傲娇核心） -->
+    <g class="eye-blink" transform-origin="117 96">
+      <ellipse cx="117" cy="96" rx="12" ry="8" fill="white"/>
+      <ellipse cx="117" cy="96" rx="7" ry="7" fill="#7A9A4A"/>
+      <ellipse cx="117" cy="96" rx="4" ry="6" fill="#1a1a1a"/>
+      <circle cx="118" cy="93" r="1.8" fill="white" opacity="0.8"/>
+      <path d="M 104 88 Q 117 82 130 88 L 130 92 Q 117 88 104 92 Z" fill="#C8C0B8" opacity="0.55"/>
+    </g>
+
+    <!-- 鼻子 — 小巧粉色 -->
+    <path d="M 97 104 L 100 100 L 103 104 Z" fill="#F0A0A0"/>
+    <path d="M 97 104 L 103 104" stroke="#E09090" stroke-width="0.5" fill="none"/>
+
+    <!-- 嘴 — 傲娇的微抿线 -->
+    <path d="M 100 104 L 100 106" stroke="#A09088" stroke-width="0.8"/>
+    <path d="M 95 107 Q 100 109 100 106" stroke="#A09088" stroke-width="0.6" fill="none"/>
+    <path d="M 100 106 Q 100 109 105 107" stroke="#A09088" stroke-width="0.6" fill="none"/>
+
+    <!-- 胡须 — 左 -->
+    <line x1="50" y1="100" x2="78" y2="103" stroke="#D0C8C0" stroke-width="0.8"/>
+    <line x1="48" y1="106" x2="76" y2="106" stroke="#D0C8C0" stroke-width="0.8"/>
+    <line x1="52" y1="112" x2="78" y2="109" stroke="#D0C8C0" stroke-width="0.8"/>
+
+    <!-- 胡须 — 右 -->
+    <line x1="150" y1="100" x2="122" y2="103" stroke="#D0C8C0" stroke-width="0.8"/>
+    <line x1="152" y1="106" x2="124" y2="106" stroke="#D0C8C0" stroke-width="0.8"/>
+    <line x1="148" y1="112" x2="122" y2="109" stroke="#D0C8C0" stroke-width="0.8"/>
+
+    <!-- 腮帮子微红 — 傲娇猫也会害羞 -->
+    <ellipse cx="62" cy="108" rx="8" ry="5" fill="#E0B0A8" opacity="0.25"/>
+    <ellipse cx="138" cy="108" rx="8" ry="5" fill="#E0B0A8" opacity="0.25"/>
+
+    <!-- ===== 睡着态：ZZz ===== -->
+    <g class="zzz-group" id="zzzGroup">
+      <text class="zzz1" x="130" y="50" font-size="14" fill="#888" font-family="sans-serif" font-weight="bold" opacity="0">Z</text>
+      <text class="zzz2" x="140" y="38" font-size="17" fill="#888" font-family="sans-serif" font-weight="bold" opacity="0">Z</text>
+      <text class="zzz3" x="152" y="24" font-size="20" fill="#888" font-family="sans-serif" font-weight="bold" opacity="0">Z</text>
+    </g>
+
+  </svg>
+</div>
+
+<!-- 右键菜单 -->
+<div class="context-menu" id="contextMenu">
+  <div class="menu-item" data-action="poke">戳一下果果</div>
+  <div class="menu-item" data-action="time">现在几点</div>
+  <div class="divider"></div>
+  <div class="menu-item" data-action="sleep">果果去睡觉</div>
+  <div class="menu-item" data-action="wake">叫醒果果</div>
+  <div class="divider"></div>
+  <div class="menu-item" data-action="quit" style="color:#e05555;">退出</div>
+</div>
+
+<script src="pet.js"></script>
+</body>
+</html>
